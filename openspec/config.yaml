@@ -1,0 +1,125 @@
+schema: spec-driven
+
+# Project context
+# This is shown to AI when creating artifacts.
+context: |
+  ## Tech Stack
+
+  ### Frontend
+  - **Framework**: Next.js (App Router, TypeScript)
+  - **Styling**: Tailwind CSS v4
+  - **UI Components**: Shadcn UI (built on Radix UI primitives)
+  - **Animations**: Motion (formerly Framer Motion)
+  - **State Management**: Zustand (client-side global state)
+  - **Forms**: React Hook Form + Zod (validation)
+
+  ### Backend
+  - **Runtime**: Next.js Server Actions (preferred) or API Routes (when necessary)
+  - **Database**: PostgreSQL
+  - **ORM**: Prisma ORM
+  - **Authentication**: Better Auth (with email verification support)
+  - **Email**: Resend (transactional emails, e.g. verification, password reset)
+
+  ### Tooling
+  - **Package Manager**: PNPM
+  - **Commit Convention**: Conventional Commits (feat, fix, chore, docs, refactor, test, etc.)
+
+  ## Project Structure
+
+  ```
+  app/
+    (auth)/           # Auth-related pages (login, register, verify-email)
+    (dashboard)/      # Protected routes
+    api/              # API routes (only when server actions aren't viable)
+    layout.tsx
+    page.tsx
+  components/
+    ui/               # Shadcn UI base components (auto-generated, do not edit)
+    [feature]/        # Feature-specific components
+  lib/
+    auth.ts           # Better Auth server instance
+    auth-client.ts    # Better Auth client instance
+    db.ts             # Prisma client singleton
+    validations/      # Zod schemas
+  actions/            # Server actions (grouped by feature)
+  hooks/              # Custom React hooks
+  store/              # Zustand store slices
+  prisma/
+    schema.prisma     # Database schema
+    migrations/       # Prisma migration files
+  ```
+
+  ## Key Conventions
+
+  ### Server Actions (Preferred Pattern)
+  - Use server actions for all data mutations and most data fetching
+  - Only fall back to API routes when: webhooks, third-party callbacks, or streaming responses
+  - Server actions live in `actions/` directory and are grouped by feature (e.g., `actions/auth.ts`)
+  - Always validate inputs server-side with Zod before processing
+  - Return typed objects: `{ success: true, data: ... }` or `{ success: false, error: string }`
+
+  ### Authentication (Better Auth)
+  - Better Auth handles sessions, sign-in, sign-up, and email verification
+  - Auth config lives in `lib/auth.ts`, client in `lib/auth-client.ts`
+  - Protected routes use middleware or layout-level session checks
+  - Email verification is enabled — use Resend plugin for Better Auth
+  - Email templates are built with React Email and sent via Resend
+
+  ### Database (Prisma + PostgreSQL)
+  - Schema defined in `prisma/schema.prisma`
+  - Always run `pnpm prisma generate` after schema changes
+  - Use migrations for all schema changes (`pnpm prisma migrate dev`)
+  - Prisma client singleton in `lib/db.ts` to prevent connection pool exhaustion
+
+  ### Forms (React Hook Form + Zod)
+  - Define Zod schemas in `lib/validations/[feature].ts`
+  - Use `zodResolver` from `@hookform/resolvers/zod` in components
+  - Shadcn's `<Form>` component wraps RHF — always use it for consistent styling
+
+  ### State Management (Zustand)
+  - Use Zustand for cross-component client state (e.g., sidebar open, modal state, user preferences)
+  - Store slices in `store/[feature].ts`, export a single merged store if needed
+  - Do NOT use Zustand for server data — use server actions + React state/cache
+
+  ### Styling
+  - Tailwind CSS v4 utility classes
+  - Shadcn UI components are the base — customize via CSS variables in `globals.css`
+  - Motion for page transitions, skeleton loaders, and interactive micro-animations
+  - Use `cn()` (from `lib/utils.ts`) for conditional class merging
+
+  ### Commit Convention
+  - Format: `<type>(<scope>): <subject>`
+  - Types: feat, fix, chore, docs, style, refactor, test, perf, ci
+  - Example: `feat(auth): add email verification flow`
+  - Breaking changes: add `!` after type or `BREAKING CHANGE:` in footer
+
+  ## Environment Variables (`.env.local`)
+  ```
+  DATABASE_URL=
+  BETTER_AUTH_SECRET=
+  BETTER_AUTH_URL=
+  RESEND_API_KEY=
+  NEXT_PUBLIC_APP_URL=
+  ```
+
+# Per-artifact rules
+rules:
+  proposal:
+    - Keep proposals concise and focused on the "why" — max 400 words
+    - Always include a Non-goals section to set clear scope boundaries
+    - Reference specific files or modules from the project structure above when relevant
+
+  spec:
+    - Define all data models using Prisma schema syntax in code blocks
+    - Specify whether each operation uses a server action or API route (justify if API route)
+    - Include Zod validation schemas for all user inputs
+    - List all required environment variables
+    - Document Better Auth integration points where applicable
+
+  tasks:
+    - Break tasks into small, independently completable units (max ~2 hours each)
+    - Always include a task for Prisma schema changes + migration if DB changes are involved
+    - Include a task for adding/updating Zod validation schemas
+    - Group tasks by layer: Database → Server Actions → UI Components → Integration
+    - Mark tasks that require environment variables clearly
+    - The final task should always be end-to-end testing of the feature
