@@ -16,6 +16,7 @@ A production-ready [Next.js](https://nextjs.org) template with a curated, opinio
 | Authentication | [Better Auth](https://www.better-auth.com) |
 | Forms | [React Hook Form](https://react-hook-form.com) + [Zod](https://zod.dev) |
 | Email | [Resend](https://resend.com) |
+| AI Integration | [Vercel AI SDK](https://ai-sdk.dev) + OpenAI |
 | Package Manager | [PNPM](https://pnpm.io) |
 
 ## Getting Started
@@ -57,6 +58,7 @@ A production-ready [Next.js](https://nextjs.org) template with a curated, opinio
    BETTER_AUTH_URL=http://localhost:3000
    RESEND_API_KEY=re_xxxxxxxxxxxx
    NEXT_PUBLIC_APP_URL=http://localhost:3000
+   OPENAI_API_KEY=sk-xxxxxxxxxxxx
    ```
 
 4. **Set up the database**
@@ -111,6 +113,12 @@ A production-ready [Next.js](https://nextjs.org) template with a curated, opinio
 - Better Auth handles sessions, sign-in, sign-up, and **email verification**
 - Email verification emails are sent via Resend
 - Protected routes use middleware or layout-level session checks
+
+### AI Chatbot
+- A floating assistant is integrated using the **Vercel AI SDK** and **OpenAI**.
+- It is available exclusively within the authenticated dashboard (`app/(dashboard)/layout.tsx`).
+- Powered by the streaming endpoint in `app/api/chat/route.ts`.
+- Chat history automatically persists in browser `localStorage` with a 7-day TTL per message via custom hooks.
 
 ### Commits
 This project follows [Conventional Commits](https://www.conventionalcommits.org):

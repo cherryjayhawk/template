@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
+import { Chatbot } from "@/components/chatbot/chatbot";
 
 export default async function DashboardLayout({
     children,
@@ -15,5 +16,5 @@ export default async function DashboardLayout({
         redirect("/login");
     }
 
-    return <>{children}</>;
+    return <>{children}<Chatbot /></>;
 }

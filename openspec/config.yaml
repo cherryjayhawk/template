@@ -19,6 +19,7 @@ context: |
   - **ORM**: Prisma ORM
   - **Authentication**: Better Auth (with email verification support)
   - **Email**: Resend (transactional emails, e.g. verification, password reset)
+  - **AI Integration**: Vercel AI SDK (@ai-sdk/react, @ai-sdk/openai)
 
   ### Tooling
   - **Package Manager**: PNPM
@@ -35,6 +36,7 @@ context: |
     page.tsx
   components/
     ui/               # Shadcn UI base components (auto-generated, do not edit)
+    chatbot/          # Floating AI chatbot component and its UI
     [feature]/        # Feature-specific components
   lib/
     auth.ts           # Better Auth server instance
@@ -81,6 +83,13 @@ context: |
   - Store slices in `store/[feature].ts`, export a single merged store if needed
   - Do NOT use Zustand for server data — use server actions + React state/cache
 
+  ### AI Integration (Vercel AI SDK)
+  - Use `streamText` in Route Handlers (`app/api/chat/route.ts`) to stream model responses
+  - Convert `UIMessage` to `ModelMessage` using `convertToModelMessages` for the backend payload
+  - Return responses via `result.toUIMessageStreamResponse()`
+  - The frontend uses the `@ai-sdk/react` `useChat` hook combined with `loadPersistedMessages` and `usePersistMessages` for `localStorage` tracking (7-day TTL).
+  - The Chatbot is only mounted in the authenticated protected routes (`app/(dashboard)/layout.tsx`).
+
   ### Styling
   - Tailwind CSS v4 utility classes
   - Shadcn UI components are the base — customize via CSS variables in `globals.css`
@@ -100,6 +109,7 @@ context: |
   BETTER_AUTH_URL=
   RESEND_API_KEY=
   NEXT_PUBLIC_APP_URL=
+  OPENAI_API_KEY=
   ```
 
 # Per-artifact rules
